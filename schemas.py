@@ -11,10 +11,10 @@ Model name is converted to lowercase for the collection name:
 - BlogPost -> "blogs" collection
 """
 
-from pydantic import BaseModel, Field
-from typing import Optional
+from pydantic import BaseModel, Field, EmailStr
+from typing import Optional, Literal
 
-# Example schemas (replace with your own):
+# Example schemas (you can keep or remove if not used):
 
 class User(BaseModel):
     """
@@ -38,11 +38,28 @@ class Product(BaseModel):
     category: str = Field(..., description="Product category")
     in_stock: bool = Field(True, description="Whether product is in stock")
 
-# Add your own schemas here:
-# --------------------------------------------------
+# SealWorks lead/quote request schema
+class Lead(BaseModel):
+    """
+    Leads collection schema for quote requests
+    Collection name: "lead"
+    """
+    name: str = Field(..., min_length=2, description="Customer full name")
+    phone: Optional[str] = Field(None, description="Contact phone number")
+    email: Optional[EmailStr] = Field(None, description="Contact email address")
+    suburb: Optional[str] = Field(None, description="Customer suburb or area")
+    service_type: Literal[
+        'High-pressure driveway cleaning',
+        'Concrete sealing - clear',
+        'Concrete sealing - coloured',
+        'Concrete painting & restoration',
+        'Paver washing & re-sanding',
+        'Full exterior home wash',
+        'Other'
+    ] = Field(..., description="Requested service type")
+    message: Optional[str] = Field(None, max_length=1000, description="Additional details from customer")
+    source: Optional[str] = Field('website', description="Lead source e.g., website/google")
 
-# Note: The Flames database viewer will automatically:
-# 1. Read these schemas from GET /schema endpoint
-# 2. Use them for document validation when creating/editing
-# 3. Handle all database operations (CRUD) directly
-# 4. You don't need to create any database endpoints!
+    # Optional details
+    property_type: Optional[Literal['Residential', 'Commercial', 'Rural', 'Other']] = None
+    preferred_date: Optional[str] = Field(None, description="Preferred service date (free text)")
